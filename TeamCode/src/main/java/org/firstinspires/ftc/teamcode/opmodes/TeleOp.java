@@ -11,7 +11,9 @@ import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.actions.loop.GrabControl;
 import org.firstinspires.ftc.teamcode.actions.loop.RobotCentricControl;
 import org.firstinspires.ftc.teamcode.actions.loop.TurretControl;
+import org.firstinspires.ftc.teamcode.actions.loop.WebCamTelemetry;
 import org.firstinspires.ftc.teamcode.libs.pedro.DashboardDrawer;
+import org.firstinspires.ftc.teamcode.modules.realizes.camera.Webcam;
 import org.firstinspires.ftc.teamcode.modules.realizes.secondary.Grab;
 import org.firstinspires.ftc.teamcode.modules.realizes.secondary.Turret;
 import org.firstinspires.ftc.teamcode.modules.realizes.wheelbase.MecanumWheelbase;
@@ -23,6 +25,7 @@ public class TeleOp extends LinearOpMode {
     MecanumWheelbase wheelbase = new MecanumWheelbase();
     Grab grab = new Grab();
     Turret turret = new Turret();
+    Webcam camera = new Webcam();
     MultipleTelemetry multi_telemetry = new MultipleTelemetry(telemetry,
             FtcDashboard.getInstance().getTelemetry());
     @Override
@@ -31,16 +34,19 @@ public class TeleOp extends LinearOpMode {
                 .setWheelbase(wheelbase)
                 .buildGrab(grab)
                 .buildTurretOnly(turret)
+                .setCamera(camera)
                 .setOdometry();
         robot.pedroMovingSystem.setPose(new Pose(24, 0.7, 0));
 
         RobotCentricControl robotCentricControl = new RobotCentricControl();
         GrabControl grabControl = new GrabControl();
         TurretControl turretControl = new TurretControl();
+        WebCamTelemetry webCamTelemetry = new WebCamTelemetry();
 
         robot.doAction(robotCentricControl);
         robot.doAction(grabControl);
         robot.doAction(turretControl);
+        robot.doAction(webCamTelemetry);
 
         waitForStart();
         while(opModeIsActive() && !robot.isFinished()){

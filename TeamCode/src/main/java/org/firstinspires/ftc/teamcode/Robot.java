@@ -38,6 +38,8 @@ public class Robot extends RobotContext{
     public Robot setCamera(Camera camera){
         this.camera = camera;
         camera.initClasses(hardwareMap, telemetry, linearOpMode);
+        camera.initAprilTag();
+        camera.setProcessor();
         this.visionSystem = new VisionSystem(this);
         addSystem(visionSystem);
         return this;

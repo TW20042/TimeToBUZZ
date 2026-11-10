@@ -8,6 +8,7 @@ public class VisionSystem extends System {
     private final Camera camera;
     private double lastError = 0, kp, kd;
     public double out = 0;
+    public double[] pos;
     public VisionSystem(RobotContext context){
         this.camera = context.camera;
     }
@@ -18,7 +19,7 @@ public class VisionSystem extends System {
 
     @Override
     public void update() {
-        double[] pos = camera.getRawPos();
+        pos = camera.getRawPos();
 
         double error = pos[0];
 

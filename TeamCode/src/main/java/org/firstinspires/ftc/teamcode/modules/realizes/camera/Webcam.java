@@ -14,6 +14,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.modules.abstractions.Camera;
 import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -50,8 +51,8 @@ public class Webcam extends Camera {
         builder.enableLiveView(true);
         builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
         visionPortal = builder.build();
-
-        while (L.opModeInInit() && visionPortal.getCameraState() !=
+        long deadline = System.currentTimeMillis() + 5000;
+        while (System.currentTimeMillis() < deadline && visionPortal.getCameraState() !=
                 VisionPortal.CameraState.STREAMING) {
             telemetry.addLine("Camera init...");
             telemetry.update();
@@ -61,6 +62,11 @@ public class Webcam extends Camera {
                 throw new RuntimeException(e);
             }
         }
+        if (visionPortal.getCameraState() != VisionPortal.CameraState.STREAMING) {
+            telemetry.addLine("_Warning!!! Camera uninitilized");
+            return;
+        }
+
         exposure = visionPortal.getCameraControl(ExposureControl.class);
         gain = visionPortal.getCameraControl(GainControl.class);
 
@@ -86,18 +92,18 @@ public class Webcam extends Camera {
     public double[] getRawPos() {
         double x = 0, z = 0;
         double id = 0;
-//        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-//        telemetry.addData("# AprilTags Detected", currentDetections.size());
-//        for (AprilTagDetection detection : currentDetections) {
-//            if (detection.metadata != null) {
+        List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+        telemetry.addData("# AprilTags Detected", currentDetections.size());
+        for (AprilTagDetection detection : currentDetections) {
+            AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
+            if (detection instanceof AprilTagClusterDetection) {
 //                // Only use tags that don't have Obelisk in them
-//                if (!detection.metadata.name.contains("Obelisk")) {
-//                    x = detection.ftcPose.x * 2.54;
-//                    z = detection.ftcPose.z * 2.54;
-//                }
-//                id = detection.id;
-//            }
-//        }
+                if (!cluster.metadata.name.contains("Obelisk")) {
+                    x = detection.ftcPose.x * 2.54;
+                    z = detection.ftcPose.z * 2.54;
+                }
+            }
+        }
         return new double[] {x, z, id};
     }
 

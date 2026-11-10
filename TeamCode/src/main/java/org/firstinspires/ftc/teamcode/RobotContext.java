@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.modules.abstractions.Camera;
 import org.firstinspires.ftc.teamcode.modules.abstractions.IMU;
 import org.firstinspires.ftc.teamcode.modules.abstractions.SecondaryMotor;
@@ -40,6 +41,7 @@ public class RobotContext {
     public MovingSystem movingSystem;
     public PedroMovingSystem pedroMovingSystem;
     public HardwareMap hardwareMap;
+    public Telemetry telemetry;
 }
 
 
