@@ -28,6 +28,7 @@ public class WebCamTelemetry extends LoopAction {
 
     @Override
     public void update() {
+        if (visionSystem.pos == null) return;
         telemetry.addData("Pos X (vision system)", visionSystem.pos[0]);
         telemetry.addData("Pos Y (vision system)", visionSystem.pos[1]);
         telemetry.addData("Out (vision system)", visionSystem.out);
