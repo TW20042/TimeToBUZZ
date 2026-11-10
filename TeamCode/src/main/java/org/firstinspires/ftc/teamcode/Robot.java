@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.systems.secondary.ShootingSystem;
 import org.firstinspires.ftc.teamcode.systems.secondary.TurretSystem;
 
 public class Robot extends RobotContext{
-    Telemetry telemetry;
+    //Telemetry telemetry;
     LinearOpMode linearOpMode;
     public Robot(HardwareMap hardwareMap, Telemetry telemetry, Gamepad gamepad1, Gamepad gamepad2,
                                                                         LinearOpMode linearOpMode){

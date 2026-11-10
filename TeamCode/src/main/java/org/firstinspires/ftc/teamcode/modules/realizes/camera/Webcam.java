@@ -62,6 +62,7 @@ public class Webcam extends Camera {
                 throw new RuntimeException(e);
             }
         }
+        telemetry.clear();
         if (visionPortal.getCameraState() != VisionPortal.CameraState.STREAMING) {
             telemetry.addLine("_Warning!!! Camera uninitilized");
             return;
@@ -90,18 +91,19 @@ public class Webcam extends Camera {
 
     @Override
     public double[] getRawPos() {
-        double x = 0, z = 0;
-        double id = 0;
+        double x = 0, z = 0, id = 0;
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
         telemetry.addData("# AprilTags Detected", currentDetections.size());
         for (AprilTagDetection detection : currentDetections) {
-            AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
+            if(detection.ftcPose == null) continue;
             if (detection instanceof AprilTagClusterDetection) {
-//                // Only use tags that don't have Obelisk in them
-                if (!cluster.metadata.name.contains("Obelisk")) {
-                    x = detection.ftcPose.x * 2.54;
-                    z = detection.ftcPose.z * 2.54;
-                }
+                AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
+                if((cluster.metadata == null)) continue;
+
+                //if (cluster.metadata.name.contains("Obelisk")) continue;
+                x = detection.ftcPose.x * 2.54;
+                z = detection.ftcPose.z * 2.54;
+
             }
         }
         return new double[] {x, z, id};
