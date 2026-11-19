@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.modules.realizes.camera;
 
 import com.acmerobotics.dashboard.FtcDashboard;
+import com.qualcomm.hardware.bosch.BNO055IMU;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -17,7 +18,9 @@ import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
+import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -38,10 +41,13 @@ public class Webcam extends Camera {
             0, 20, 0, 0);
     @Override
     public void initAprilTag() {
+        AprilTagLibrary.Builder aprilTagLibraryBuilder = new AprilTagLibrary.Builder()
+                .addTag(21, "TestTag21", 6, DistanceUnit.INCH)
+                .addLibrary(AprilTagGameDatabase.getCurrentGameTagLibrary());
         aprilTag = new AprilTagProcessor.Builder()
                 .setCameraPose(cameraPosition, cameraOrientation)
                 //.setLensIntrinsics(fx, fy, cx, cy)
-                .setTagLibrary(AprilTagGameDatabase.getCurrentGameTagLibrary())
+                .setTagLibrary(aprilTagLibraryBuilder.build())
                 .build();
 
         VisionPortal.Builder builder = new VisionPortal.Builder();
@@ -104,6 +110,13 @@ public class Webcam extends Camera {
                 x = detection.ftcPose.x * 2.54;
                 z = detection.ftcPose.z * 2.54;
 
+            }else if (detection instanceof AprilTagSingleDetection) {
+                AprilTagSingleDetection single = (AprilTagSingleDetection) detection;
+                if (single.metadata == null) continue;
+                if (single.decisionMargin < 30) continue;
+
+                x = single.ftcPose.x * 2.54;
+                z = single.ftcPose.z * 2.54;
             }
         }
         return new double[] {x, z, id};
