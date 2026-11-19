@@ -37,12 +37,15 @@ public class ActionScheduler {
     }
     public void addAction(LoopAction action){
         actionCounter.incrementAndGet();
-        action.start();
         loopActions.add(action);
     }
     void updateLoopActions(){
         for (int i = 0; i < loopActions.size(); i++){
             LoopAction loopAction = loopActions.get(i);
+            if(!loopAction.isStarted){
+                loopAction.start();
+                loopAction.isStarted = true;
+            }
             if(loopAction.isFinished()){
                 loopAction.stop();
                 loopActions.remove(i);
