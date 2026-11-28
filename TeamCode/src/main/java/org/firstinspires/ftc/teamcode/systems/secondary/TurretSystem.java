@@ -16,10 +16,13 @@ public class TurretSystem extends System {
     }
     @Override
     public void update(){
+        if(Math.abs(turret.motor.getCurrentPosition() - 529) > 4288){
+            this.target -= Math.signum(turret.motor.getCurrentPosition()) * 360;
+        }
         double kp = 0.015;
-        double kd = 0.009;
+        double kd = 0.006;
 
-        double error = this.target-turret.motor.getCurrentPosition();
+        double error = this.target - ((double) (turret.motor.getCurrentPosition() - 529)/ 1057 * 360);
 
         double differential = error - lastError;
 

@@ -21,4 +21,13 @@ public class Turret extends SecondaryMotor {
         this.L = L;
         this.motor = hardwareMap.get(DcMotorEx.class, "turret");
     }
+    @Override
+    public void setMode(DcMotor.RunMode mode){
+        this.motor.setMode(mode);
+    }
+
+    @Override
+    public double getVelocity() {
+        return 0;
+    }
 }

@@ -20,5 +20,16 @@ public class Grab extends SecondaryMotor {
         this.telemetry = telemetry;
         this.L = L;
         this.motor = hardwareMap.get(DcMotorEx.class, "grab");
+        this.motor.setDirection(DcMotorEx.Direction.REVERSE);
+    }
+
+    @Override
+    public void setMode(DcMotor.RunMode mode){
+        this.motor.setMode(mode);
+    }
+
+    @Override
+    public double getVelocity() {
+        return 0;
     }
 }
