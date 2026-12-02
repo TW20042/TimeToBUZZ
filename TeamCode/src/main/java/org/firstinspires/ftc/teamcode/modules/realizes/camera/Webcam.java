@@ -96,7 +96,7 @@ public class Webcam extends Camera {
 
     @Override
     public double[] getRawPos() {
-        double x = 0, z = 0, id = 0;
+        double x = 0, z = 0, y = 0, b = 0, id = 0;
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
         telemetry.addData("# AprilTags Detected", currentDetections.size());
         for (AprilTagDetection detection : currentDetections) {
@@ -106,19 +106,26 @@ public class Webcam extends Camera {
                 if((cluster.metadata == null)) continue;
 
                 //if (cluster.metadata.name.contains("Obelisk")) continue;
-                x = detection.ftcPose.x * 2.54;
-                z = detection.ftcPose.z * 2.54;
+                x = detection.ftcPose.x;
+                z = detection.ftcPose.z;
+                y = detection.ftcPose.y;
+                b = detection.ftcPose.bearing;
 
             }else if (detection instanceof AprilTagSingleDetection) {
                 AprilTagSingleDetection single = (AprilTagSingleDetection) detection;
                 if (single.metadata == null) continue;
                 if (single.decisionMargin < 30) continue;
 
-                x = single.ftcPose.x * 2.54;
-                z = single.ftcPose.z * 2.54;
+                x = single.ftcPose.x;
+                z = single.ftcPose.z;
+                y = single.ftcPose.y;
+                b = single.ftcPose.bearing;
             }
         }
-        return new double[] {x, z, id};
+
+//        x = -x;
+//        b = -b;
+        return new double[] {x*1, y*1, z*1, b*1};
     }
 
     @Override
