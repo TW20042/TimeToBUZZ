@@ -27,24 +27,29 @@ public class Autonomous extends LinearOpMode {
         Robot robot = new Robot(hardwareMap, telemetry, gamepad1, gamepad2, this)
                 .setOdometry();
 
-        robot.pedroMovingSystem.setPose(new Pose(24, 0.7, 0));
+        // first variant drive
+        robot.pedroMovingSystem.setPose(new Pose(48, 0, 0));
         PoseFactory poseFactory = PoseFactory.degrees();
-        Pose pose1 = poseFactory.of(0, 0, 0);
-        Pose pose2 = poseFactory.of(48, 0, 90);
-        Pose pose3 = poseFactory.of(48, 48, 180);
-        Pose pose4 = poseFactory.of(0, 48, 270);
+
+        Pose pose1 = poseFactory.of(48, 0, 0);
+        Pose pose2 = poseFactory.of(48, 36, 180);
+        Pose pose3 = poseFactory.of(12, 36, 180);
+        Pose pose4 = poseFactory.of(36, 108, 90);
+        Pose pose5 = poseFactory.of(1.7, 96, 90);
 
         Path path1 = Paths.line(pose1, pose2).linear(pose1, pose2);
-        Path path2 = Paths.line(pose2, pose3).linear(pose1, pose2);
+        Path path2 = Paths.line(pose2, pose3).linear(pose2, pose3);
         Path path3 = Paths.line(pose3, pose4).linear(pose3, pose4);
-        Path path4 = Paths.line(pose4, pose1).linear(pose4, pose1);
+        Path path4 = Paths.line(pose4, pose5).linear(pose4, pose5);
 
         robot.doAction(new PedroMovingTo(path1));
         robot.doAction(new PedroMovingTo(path2));
         robot.doAction(new PedroMovingTo(path3));
         robot.doAction(new PedroMovingTo(path4));
-        waitForStart();
 
+
+
+        waitForStart();
         while(opModeIsActive() && !robot.isFinished()){
             robot.update();
 
