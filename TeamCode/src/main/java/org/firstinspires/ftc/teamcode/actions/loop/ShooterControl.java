@@ -19,14 +19,20 @@ public class ShooterControl extends LoopAction {
     }
 
     @Override
-    public void start() {}
+    public void start() {
+    }
 
     @Override
     public void update() {
-        double s = pedroMovingSystem.getDistance();
-        double tFlight = pedroMovingSystem.getFlightTime();
-        double velocity = s * 28 / (tFlight * Math.cos(Math.toRadians(35)) * 2 * 3.14 * 3.78);
-        shootingSystem.setVelocity(velocity);
+        shootingSystem.setCoeffs(0.0005, 0.00036, 0.02);
+        //TODO rewrite formula
+//        double s = pedroMovingSystem.getDistance();
+//        double tFlight = pedroMovingSystem.getFlightTime();
+//        double velocity = tFlight < 0.0001? 0 : s * 28 * 1.31 /
+//                (tFlight * Math.cos(Math.toRadians(35)) * 3.14 * 3.78);
+//        if(velocity > 759) velocity = 761;
+//        if(velocity < 700) velocity = 700;
+        shootingSystem.setVelocity(750);
     }
 
     @Override

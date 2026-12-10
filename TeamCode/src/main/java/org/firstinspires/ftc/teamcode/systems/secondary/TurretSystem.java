@@ -1,39 +1,38 @@
 package org.firstinspires.ftc.teamcode.systems.secondary;
 
+import com.acmerobotics.dashboard.config.Config;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RobotContext;
 import org.firstinspires.ftc.teamcode.modules.abstractions.SecondaryMotor;
 import org.firstinspires.ftc.teamcode.systems.System;
-
+@Config
 public class TurretSystem extends System {
     public final SecondaryMotor turret;
     private double lastError = 0;
-    private double target = 0;
+    public double target = 0;
+    public static double kp = 0.039;
+    public static double kd = 0.02;
+    Telemetry telemetry;
     public TurretSystem(RobotContext context){
         this.turret = context.turret;
+        this.telemetry = context.telemetry;
     }
     public void setTarget(double target){
         this.target = target;
     }
     @Override
     public void update(){
-        if(Math.abs(turret.motor.getCurrentPosition() - 529) > 4288){
-            this.target -= Math.signum(turret.motor.getCurrentPosition()) * 360;
-        }
-        double kp = 0.015;
-        double kd = 0.006;
 
-        double error = this.target - ((double) (turret.motor.getCurrentPosition() - 529)/ 1057 * 360);
-
-        double differential = error - lastError;
-
+        double error = this.target -
+                ((double) turret.motor.getCurrentPosition() / 1057.0 * 360.0);
 
         double p = error * kp;
-        double d = differential * kd;
-
+        double d = (error - lastError) * kd;
         lastError = error;
-
         double out = p + d;
-
+        out = Math.min(out, 0.79);
+        if (Double.isNaN(out) || Double.isInfinite(out)) out = 0;
         turret.control(out);
     }
 }

@@ -2,54 +2,47 @@ package org.firstinspires.ftc.teamcode.opmodes;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.outoftheboxrobotics.photoncore.Photon;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.seattlesolvers.solverslib.photon.PhotonCore;
 
-import org.firstinspires.ftc.teamcode.Robot;
-import org.firstinspires.ftc.teamcode.actions.tests.TestWheelbase;
-import org.firstinspires.ftc.teamcode.modules.realizes.secondary.Grab;
-import org.firstinspires.ftc.teamcode.modules.realizes.wheelbase.MecanumWheelbase;
-import org.firstinspires.ftc.teamcode.utils.benchmark.Benchmark;
-import org.firstinspires.ftc.teamcode.utils.benchmark.BenchmarkStats;
+import org.firstinspires.ftc.teamcode.utils.ServoHub;
 
-import java.util.List;
-
-@com.qualcomm.robotcore.eventloop.opmode.TeleOp(name="testTeleOp")
-@Photon
+@TeleOp(name = "testTeleOp")
 public class testTeleOp extends LinearOpMode {
-    MecanumWheelbase wheelbase = new MecanumWheelbase();
-    Grab grab = new Grab();
-    MultipleTelemetry multi_telemetry = new MultipleTelemetry(telemetry,
-            FtcDashboard.getInstance().getTelemetry());
+    private MultipleTelemetry multi_telemetry;
+    //DcMotorEx turret;;
+
     @Override
     public void runOpMode() {
-        Robot robot = new Robot(hardwareMap, multi_telemetry, gamepad1, gamepad2, this)
-                .setWheelbase(wheelbase)
-                .buildGrab(grab);
+        multi_telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
-        robot.doAction(new TestWheelbase());
-
-        Benchmark.clearSnapshots();
-        Benchmark.setSnapshotLimit(5000);
+        PhotonCore.PARALLELIZE_SERVOS = false;
+        PhotonCore.experimental.setMaximumParallelCommands(8);
+        PhotonCore.enable();
+        ServoHub servoHub = new ServoHub(hardwareMap).buildServos("servo_left",
+                                                            "servo_right", "flower");
+        servoHub.getServo("flower").setDirection(Servo.Direction.REVERSE);
+        servoHub.getServo("flower").scaleRange(0, 0.2);
 
         waitForStart();
-        List<Float> snapshots = Benchmark.getSnapshots();
-        while(opModeIsActive() && robot.isFinished() && snapshots.size() < 5000){
-            snapshots = Benchmark.getSnapshots();
-            if (!snapshots.isEmpty()) {
-                multi_telemetry.addData("Snapshot ", snapshots.get(snapshots.size() - 1));
+
+        while (opModeIsActive()) {
+            if(gamepad1.right_bumper){
+                servoHub.setPosition("servo_left", 0.5);
+                servoHub.setPosition("servo_right", 0);
+            } else{
+                servoHub.setPosition("servo_left", 0.06);
+                servoHub.setPosition("servo_right", 0.22);
             }
-            multi_telemetry.update();
-            robot.update();
+            if(gamepad1.left_bumper){
+                servoHub.setPosition("flower", 0);
+            } else{
+                servoHub.setPosition("flower", 0.83);
+            }
         }
-
-        Benchmark.sortSnapshots();
-        multi_telemetry.addData("Median: ", BenchmarkStats.getMedian());
-        multi_telemetry.addData("p90: ", BenchmarkStats.getPercentStat(0.9F));
-        multi_telemetry.addData("p99: ", BenchmarkStats.getPercentStat(0.99F));
-        multi_telemetry.addData("max: ", BenchmarkStats.getMax());
-        multi_telemetry.update();
-
-        robot.stop();
     }
 }

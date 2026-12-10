@@ -3,14 +3,19 @@ package org.firstinspires.ftc.teamcode.systems.secondary;
 import org.firstinspires.ftc.teamcode.RobotContext;
 import org.firstinspires.ftc.teamcode.modules.abstractions.SecondaryMotor;
 import org.firstinspires.ftc.teamcode.systems.System;
+import org.firstinspires.ftc.teamcode.systems.moving.PedroMovingSystem;
 import org.firstinspires.ftc.teamcode.utils.PowerSupplier;
 
 public class ShootingSystem extends System {
-    private final SecondaryMotor shooter;
-    private double velocity = 525;
+    private final SecondaryMotor shooterUp;
+    private final SecondaryMotor shooterDown;
+    private final PedroMovingSystem pedroMovingSystem;
+    public double velocity = 28;
     private double kP, kV, kS;
     public ShootingSystem(RobotContext context){
-        this.shooter = context.shooter;
+        this.pedroMovingSystem = context.pedroMovingSystem;
+        this.shooterUp = context.shooterUp;
+        this.shooterDown = context.shooterDown;
     }
     public void setVelocity(double velocity){
         this.velocity = velocity;
@@ -22,14 +27,23 @@ public class ShootingSystem extends System {
     }
     @Override
     public void update(){
-        double error = velocity - shooter.getVelocity();
+        double[] TgCtg = pedroMovingSystem.getTgAndCtg(45);
+        double tg = TgCtg[0], ctg = TgCtg[1];
+        double errorUp = (velocity * tg) - shooterUp.getVelocity();
+        double errorDown = (velocity * ctg) - shooterDown.getVelocity();
 
         double F = (kV * velocity) + (kS * Math.signum(velocity));
-        double P = error * kP;
+        double P_up = errorUp * kP;
+        double P_down = errorDown * kP;
 
-        shooter.control(PowerSupplier.supplyVoltage(P + F, 12));
+        double powerUp = Math.max(0, Math.min(F + P_up, 1));
+        double powerDown = Math.max(0, Math.min(F + P_down, 1));
+
+        shooterUp.control(PowerSupplier.supplyVoltage(powerUp, 12.5));
+        shooterDown.control(PowerSupplier.supplyVoltage(powerDown, 12.5));
     }
+    //TODO: "IS READY" needs to be refactored
     public boolean isReady(){
-        return shooter.getVelocity() >= this.velocity;
+        return true;
     }
 }

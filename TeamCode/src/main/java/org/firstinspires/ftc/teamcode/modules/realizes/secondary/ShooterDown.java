@@ -9,13 +9,11 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.modules.abstractions.SecondaryMotor;
 
-public class Shooter extends SecondaryMotor {
-    DcMotorEx shooterUp;
+public class ShooterDown extends SecondaryMotor {
     DcMotorEx shooterDown;
     @Override
     public void control(double power) {
-        shooterUp.setVelocity(power);
-        shooterDown.setVelocity(power);
+        shooterDown.setPower(power);
     }
 
     @Override
@@ -23,19 +21,16 @@ public class Shooter extends SecondaryMotor {
         this.hardwareMap = hardwareMap;
         this.telemetry = telemetry;
         this.L = L;
-        this.shooterUp = hardwareMap.get(DcMotorEx.class, "shooter_up");
         this.shooterDown = hardwareMap.get(DcMotorEx.class, "shooter_down");
-        this.shooterUp.setDirection(DcMotorSimple.Direction.FORWARD);
         this.shooterDown.setDirection(DcMotorSimple.Direction.REVERSE);
     }
     @Override
     public void setMode(DcMotor.RunMode mode){
-        this.shooterUp.setMode(mode);
         this.shooterDown.setMode(mode);
     }
 
     @Override
     public double getVelocity() {
-        return (shooterUp.getVelocity() + shooterDown.getVelocity()) / 2;
+        return shooterDown.getVelocity();
     }
 }

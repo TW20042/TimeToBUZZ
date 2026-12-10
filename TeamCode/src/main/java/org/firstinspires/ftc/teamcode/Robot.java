@@ -12,19 +12,19 @@ import org.firstinspires.ftc.teamcode.modules.abstractions.Camera;
 import org.firstinspires.ftc.teamcode.modules.abstractions.IMU;
 import org.firstinspires.ftc.teamcode.modules.abstractions.SecondaryMotor;
 import org.firstinspires.ftc.teamcode.modules.abstractions.Wheelbase;
-import org.firstinspires.ftc.teamcode.modules.realizes.secondary.Grab;
-import org.firstinspires.ftc.teamcode.modules.realizes.secondary.Shooter;
 import org.firstinspires.ftc.teamcode.systems.System;
 import org.firstinspires.ftc.teamcode.systems.moving.MovingSystem;
 import org.firstinspires.ftc.teamcode.systems.moving.PedroMovingSystem;
 import org.firstinspires.ftc.teamcode.systems.moving.StabilizationSystem;
 import org.firstinspires.ftc.teamcode.systems.localization.VisionSystem;
+import org.firstinspires.ftc.teamcode.systems.secondary.FlowerSystem;
 import org.firstinspires.ftc.teamcode.systems.secondary.GrabSystem;
+import org.firstinspires.ftc.teamcode.systems.secondary.LockersSystem;
 import org.firstinspires.ftc.teamcode.systems.secondary.ShootingSystem;
 import org.firstinspires.ftc.teamcode.systems.secondary.TurretSystem;
+import org.firstinspires.ftc.teamcode.utils.ServoHub;
 
 public class Robot extends RobotContext{
-    Telemetry telemetry;
     LinearOpMode linearOpMode;
     public Robot(HardwareMap hardwareMap, Telemetry telemetry, Gamepad gamepad1, Gamepad gamepad2,
                                                                         LinearOpMode linearOpMode){
@@ -61,22 +61,35 @@ public class Robot extends RobotContext{
         addSystem(pedroMovingSystem);
         return this;
     }
-    public Robot buildShooter(SecondaryMotor shooter){
-        this.shooter = shooter;
-        this.shooter.initClasses(hardwareMap, telemetry, linearOpMode);
+    public Robot buildShooter(SecondaryMotor shooterUp, SecondaryMotor shooterDown){
+        this.shooterUp = shooterUp;
+        this.shooterDown = shooterDown;
+        this.shooterUp.initClasses(hardwareMap, telemetry, linearOpMode);
+        this.shooterDown.initClasses(hardwareMap, telemetry, linearOpMode);
         this.shootingSystem = new ShootingSystem(this);
         addSystem(shootingSystem);
         return this;
     }
-    public Robot buildShooter(SecondaryMotor shooter, SecondaryMotor turret){
-        this.shooter = shooter;
+    public Robot buildServos(String... names){
+        this.servoHub = new ServoHub(hardwareMap);
+        this.servoHub.buildServos(names);
+        this.flowerSystem = new FlowerSystem(this);
+        this.lockersSystem = new LockersSystem(this);
+        addSystem(flowerSystem);
+        addSystem(lockersSystem);
+        return this;
+    }
+    public Robot buildShooter(SecondaryMotor shooterUp, SecondaryMotor shooterDown, SecondaryMotor turret){
+        this.shooterUp = shooterUp;
+        this.shooterDown = shooterDown;
         this.turret = turret;
-        this.shooter.initClasses(hardwareMap, telemetry, linearOpMode);
         this.turret.initClasses(hardwareMap, telemetry, linearOpMode);
-        this.shootingSystem = new ShootingSystem(this);
+        this.shooterUp.initClasses(hardwareMap, telemetry, linearOpMode);
+        this.shooterDown.initClasses(hardwareMap, telemetry, linearOpMode);
         this.turretSystem = new TurretSystem(this);
-        addSystem(shootingSystem);
+        this.shootingSystem = new ShootingSystem(this);
         addSystem(turretSystem);
+        addSystem(shootingSystem);
         return this;
     }
     public Robot buildTurretOnly(SecondaryMotor turret){

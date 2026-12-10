@@ -13,19 +13,30 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.actions.loop.ShooterControl;
 import org.firstinspires.ftc.teamcode.actions.sync.PedroMovingTo;
+import org.firstinspires.ftc.teamcode.actions.sync.ShootAsSync;
 import org.firstinspires.ftc.teamcode.libs.pedro.DashboardDrawer;
+import org.firstinspires.ftc.teamcode.modules.realizes.secondary.Grab;
+import org.firstinspires.ftc.teamcode.modules.realizes.secondary.ShooterDown;
+import org.firstinspires.ftc.teamcode.modules.realizes.secondary.Turret;
+import org.firstinspires.ftc.teamcode.utils.PowerSupplier;
 
 @Config
 @com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="MainAutonomous")
 public class Autonomous extends LinearOpMode {
     MultipleTelemetry multi_telemetry = new MultipleTelemetry(telemetry,
             FtcDashboard.getInstance().getTelemetry());
-
+    Grab grab = new Grab();
+    Turret turret = new Turret();
+    ShooterDown shooter = new ShooterDown();
     @Override
     public void runOpMode() {
+        PowerSupplier.setHardwareMap(hardwareMap);
         Robot robot = new Robot(hardwareMap, telemetry, gamepad1, gamepad2, this)
-                .setOdometry();
+                .setOdometry()
+                .buildShooter(shooter, turret)
+                .buildGrab(grab);
 
         // first variant drive
         robot.pedroMovingSystem.setPose(new Pose(48, 0, 0));
@@ -41,16 +52,15 @@ public class Autonomous extends LinearOpMode {
         Path path2 = Paths.line(pose2, pose3).linear(pose2, pose3);
         Path path3 = Paths.line(pose3, pose4).linear(pose3, pose4);
         Path path4 = Paths.line(pose4, pose5).linear(pose4, pose5);
-
+        robot.doAction(new ShooterControl());
+        robot.doAction(new ShootAsSync());
         robot.doAction(new PedroMovingTo(path1));
         robot.doAction(new PedroMovingTo(path2));
         robot.doAction(new PedroMovingTo(path3));
         robot.doAction(new PedroMovingTo(path4));
-
-
-
         waitForStart();
         while(opModeIsActive() && !robot.isFinished()){
+            robot.turretSystem.setTarget(270);
             robot.update();
 
             DashboardDrawer.drawRobot(robot.pedroMovingSystem.follower.pose());

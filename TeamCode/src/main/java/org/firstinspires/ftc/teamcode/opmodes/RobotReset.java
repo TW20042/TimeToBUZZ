@@ -22,10 +22,10 @@ public class RobotReset extends LinearOpMode {
                 .buildTurretOnly(turret)
                         .setOdometry();
 
-        robot.pedroMovingSystem.setPose(new Pose(2, 143, 0));
+        robot.pedroMovingSystem.setPose(new Pose(7.9, 137.7, 0));
         robot.doAction(new ResetTurret());
         waitForStart();
-        while(opModeIsActive() && robot.isFinished()){
+        while(opModeIsActive() && !robot.isFinished()){
             robot.update();
         }
         multi_telemetry.addData("%s", "Reset and ready");

@@ -10,10 +10,10 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.modules.abstractions.Wheelbase;
 
 public class MecanumWheelbase extends Wheelbase {
-    PhotonDcMotor leftFront;
-    PhotonDcMotor leftBack;
-    PhotonDcMotor rightFront;
-    PhotonDcMotor rightBack;
+    DcMotor leftFront;
+    DcMotor leftBack;
+    DcMotor rightFront;
+    DcMotor rightBack;
     @Override
     public void drive(double axial, double lateral, double yaw) {
         double frontLeftPower  = axial + lateral + yaw;
@@ -31,10 +31,10 @@ public class MecanumWheelbase extends Wheelbase {
         this.hardwareMap = hardwareMap;
         this.telemetry = telemetry;
         this.L = L;
-        rightBack = (PhotonDcMotor) hardwareMap.dcMotor.get("rb");
-        rightFront = (PhotonDcMotor) hardwareMap.dcMotor.get("rf");
-        leftFront = (PhotonDcMotor) hardwareMap.dcMotor.get("lf");
-        leftBack = (PhotonDcMotor) hardwareMap.dcMotor.get("lb");
+        rightBack = hardwareMap.dcMotor.get("rb");
+        rightFront = hardwareMap.dcMotor.get("rf");
+        leftFront = hardwareMap.dcMotor.get("lf");
+        leftBack = hardwareMap.dcMotor.get("lb");
         leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
         leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
 
